@@ -19,4 +19,8 @@ Tugas mata kuliah Mobile Computing.
 Server masih simulasi, pesan belum terkirim ke perangkat lain.
 
 ## Pembuat
-Nama - NIM - Kelas
+Rival Setiawan
+
+## Link Vercel
+https://chat-offline-tau.vercel.app
+
