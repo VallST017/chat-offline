@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import * as SQLite from 'expo-sqlite';
 import { INITIAL_CONTACTS, INITIAL_MESSAGES } from '../data/mockData';
 
@@ -30,6 +31,29 @@ function mapMessageRow(row) {
     createdAt: row.created_at,
     status: row.status,
   };
+}
+
+async function seedInitialData(executor) {
+  for (const c of INITIAL_CONTACTS) {
+    await executor.runAsync(
+      `INSERT OR IGNORE INTO contacts (id, name, role, avatar_color, last_seen)
+       VALUES (?, ?, ?, ?, ?)`,
+      [c.id, c.name, c.role, c.avatarColor, c.lastSeen]
+    );
+  }
+
+  for (const m of INITIAL_MESSAGES) {
+    await executor.runAsync(
+      `INSERT OR IGNORE INTO messages (id, contact_id, sender, text, created_at, status)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [m.id, m.contactId, m.sender, m.text, m.createdAt, m.status]
+    );
+  }
+
+  await executor.runAsync(
+    'INSERT OR REPLACE INTO app_meta (key, value) VALUES (?, ?)',
+    ['seeded_v1', '1']
+  );
 }
 
 export async function initDatabase() {
@@ -72,28 +96,11 @@ export async function initDatabase() {
   );
 
   if (!seededMeta) {
-    await db.withExclusiveTransactionAsync(async (txn) => {
-      for (const c of INITIAL_CONTACTS) {
-        await txn.runAsync(
-          `INSERT OR IGNORE INTO contacts (id, name, role, avatar_color, last_seen)
-           VALUES (?, ?, ?, ?, ?)`,
-          [c.id, c.name, c.role, c.avatarColor, c.lastSeen]
-        );
-      }
-
-      for (const m of INITIAL_MESSAGES) {
-        await txn.runAsync(
-          `INSERT OR IGNORE INTO messages (id, contact_id, sender, text, created_at, status)
-           VALUES (?, ?, ?, ?, ?, ?)`,
-          [m.id, m.contactId, m.sender, m.text, m.createdAt, m.status]
-        );
-      }
-
-      await txn.runAsync(
-        'INSERT OR REPLACE INTO app_meta (key, value) VALUES (?, ?)',
-        ['seeded_v1', '1']
-      );
-    });
+    if (Platform.OS === 'web') {
+      await db.withTransactionAsync(() => seedInitialData(db));
+    } else {
+      await db.withExclusiveTransactionAsync((txn) => seedInitialData(txn));
+    }
   }
 
   const [contacts, messages] = await Promise.all([

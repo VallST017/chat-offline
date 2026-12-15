@@ -68,7 +68,7 @@ export default function LoginSimulationScreen() {
 
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}
       >
         <ScrollView
           contentContainerStyle={styles.scrollContent}
@@ -92,7 +92,9 @@ export default function LoginSimulationScreen() {
               Sesi Autentikasi Simulasi
             </Text>
             <Text style={[styles.cardSubtitle, { color: theme.textSecondary }]}>
-              Token login simulasi dan identitas pengguna disimpan terenkripsi menggunakan expo-secure-store sehingga tetap aman meski aplikasi ditutup.
+              {Platform.OS === 'web'
+                ? 'Token login simulasi dan identitas pengguna disimpan di localStorage browser sebagai pengganti expo-secure-store pada versi web.'
+                : 'Token login simulasi dan identitas pengguna disimpan terenkripsi menggunakan expo-secure-store sehingga tetap aman meski aplikasi ditutup.'}
             </Text>
 
             <View
@@ -117,8 +119,8 @@ export default function LoginSimulationScreen() {
                 ]}
               >
                 {currentUser.isLoggedIn
-                  ? `Aktif (SecureStore) • ${currentUser.tokenPreview}`
-                  : 'Belum masuk (token belum ada di SecureStore)'}
+                  ? `Aktif (${Platform.OS === 'web' ? 'Web Storage' : 'SecureStore'}) • ${currentUser.tokenPreview}`
+                  : `Belum masuk (token belum ada di ${Platform.OS === 'web' ? 'Web Storage' : 'SecureStore'})`}
               </Text>
             </View>
 

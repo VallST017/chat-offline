@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Avatar from './Avatar';
 import { formatTime } from '../data/mockData';
@@ -10,7 +10,7 @@ export default function ChatListItem({ item, theme, onPress }) {
   const handlePressIn = () => {
     Animated.spring(scale, {
       toValue: 0.98,
-      useNativeDriver: true,
+      useNativeDriver: Platform.OS !== 'web',
       speed: 30,
       bounciness: 4,
     }).start();
@@ -19,7 +19,7 @@ export default function ChatListItem({ item, theme, onPress }) {
   const handlePressOut = () => {
     Animated.spring(scale, {
       toValue: 1,
-      useNativeDriver: true,
+      useNativeDriver: Platform.OS !== 'web',
       speed: 25,
       bounciness: 6,
     }).start();

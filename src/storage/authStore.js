@@ -1,18 +1,23 @@
-import * as SecureStore from 'expo-secure-store';
+import {
+  deleteSecureItem,
+  getSecureItem,
+  isSecureStorageAvailable,
+  setSecureItem,
+} from './secureStorage';
 
 const TOKEN_KEY = 'chat_offline_auth_token';
 const USER_KEY = 'chat_offline_auth_user';
 
 export async function loadAuthSession() {
   try {
-    const available = await SecureStore.isAvailableAsync();
+    const available = await isSecureStorageAvailable();
     if (!available) {
       return { isLoggedIn: false, name: '', nim: '', token: null };
     }
 
     const [token, userJson] = await Promise.all([
-      SecureStore.getItemAsync(TOKEN_KEY),
-      SecureStore.getItemAsync(USER_KEY),
+      getSecureItem(TOKEN_KEY),
+      getSecureItem(USER_KEY),
     ]);
 
     if (!token) {
@@ -35,7 +40,7 @@ export async function loadAuthSession() {
       token,
     };
   } catch (error) {
-    console.warn('Gagal membaca sesi dari SecureStore:', error);
+    console.warn('Gagal membaca sesi dari penyimpanan aman:', error);
     return { isLoggedIn: false, name: '', nim: '', token: null };
   }
 }
@@ -46,23 +51,18 @@ export async function saveAuthSession(name, nim) {
   const token = `sim-jwt-${cleanNim}-${Date.now().toString(36)}`;
 
   try {
-    const available = await SecureStore.isAvailableAsync();
+    const available = await isSecureStorageAvailable();
     if (available) {
       await Promise.all([
-        SecureStore.setItemAsync(TOKEN_KEY, token, {
-          keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-        }),
-        SecureStore.setItemAsync(
+        setSecureItem(TOKEN_KEY, token),
+        setSecureItem(
           USER_KEY,
-          JSON.stringify({ name: cleanName, nim: cleanNim }),
-          {
-            keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-          }
+          JSON.stringify({ name: cleanName, nim: cleanNim })
         ),
       ]);
     }
   } catch (error) {
-    console.warn('Gagal menyimpan sesi ke SecureStore:', error);
+    console.warn('Gagal menyimpan sesi ke penyimpanan aman:', error);
   }
 
   return {
@@ -75,15 +75,15 @@ export async function saveAuthSession(name, nim) {
 
 export async function clearAuthSession() {
   try {
-    const available = await SecureStore.isAvailableAsync();
+    const available = await isSecureStorageAvailable();
     if (available) {
       await Promise.all([
-        SecureStore.deleteItemAsync(TOKEN_KEY),
-        SecureStore.deleteItemAsync(USER_KEY),
+        deleteSecureItem(TOKEN_KEY),
+        deleteSecureItem(USER_KEY),
       ]);
     }
   } catch (error) {
-    console.warn('Gagal menghapus sesi dari SecureStore:', error);
+    console.warn('Gagal menghapus sesi dari penyimpanan aman:', error);
   }
 
   return {
